@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERO Bank – secure digital banking</title>
+    <!-- Tailwind for rapid UI, Font Awesome for icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* custom subtle overlay & modal smoothness */
+        .modal-transition { transition: opacity 0.2s ease, visibility 0.2s; }
+        .glass-panel { background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-4"
+      style="background: linear-gradient(145deg, #0b2b44 0%, #123b56 100%);">
+
+    <!-- main container: all screens (login, mfa, dashboard) -->
+    <div class="w-full max-w-6xl">
+
+        <!-- ========== LOGIN SCREEN ========== -->
+        <div id="loginScreen" class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 md:p-10 max-w-md mx-auto border border-white/30">
+            <div class="text-center mb-8">
+                <i class="fas fa-shield-halved text-5xl text-cyan-700 mb-3"></i>
+                <h1 class="text-4xl font-bold text-slate-800">VERO <span class="text-cyan-700">BANK</span></h1>
+                <p class="text-slate-500 text-sm mt-1">secure · encrypted · 24/7 availability</p>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1"><i class="far fa-user mr-2"></i>Username</label>
+                    <input type="text" id="loginUsername" value="demo.user" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none transition bg-white/80">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1"><i class="fas fa-lock mr-2"></i>Password</label>
+                    <input type="password" id="loginPassword" value="pass123" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none transition bg-white/80">
+                </div>
+                <button id="loginBtn" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition duration-200 flex items-center justify-center gap-2">
+                    <i class="fas fa-sign-in-alt"></i> Sign in
+                </button>
+                <p class="text-xs text-slate-500 text-center mt-4 border-t pt-4">
+                    <i class="fas fa-check-circle text-green-600 mr-1"></i> KYC/AML compliant · MFA required
+                </p>
+                <p class="text-xs text-slate-400 text-center">demo: any user/pass · MFA code <strong>123456</strong></p>
+            </div>
+        </div>
+
+        <!-- ========== MFA VERIFICATION SCREEN (hidden initially) ========== -->
+        <div id="mfaScreen" class="hidden bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 md:p-10 max-w-md mx-auto border border-white/30">
+            <div class="text-center mb-6">
+                <i class="fas fa-mobile-screen text-5xl text-cyan-700 mb-3"></i>
+                <h2 class="text-2xl font-bold text-slate-800">Multi-factor authentication</h2>
+                <p class="text-slate-500 text-sm mt-1">Enter the 6-digit code sent to your device</p>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Authentication code</label>
+                    <input type="text" id="mfaCode" value="123456" maxlength="6" class="w-full px-4 py-3 text-center text-2xl tracking-widest border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none">
+                </div>
+                <button id="verifyMfaBtn" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fas fa-check"></i> Verify & continue
+                </button>
+                <p id="mfaError" class="text-red-600 text-sm text-center hidden"><i class="fas fa-exclamation-triangle mr-1"></i>incorrect code, try 123456</p>
+                <button id="backToLoginBtn" class="text-sm text-slate-500 hover:text-slate-700 text-center w-full"><i class="fas fa-arrow-left mr-1"></i>back to login</button>
+            </div>
+        </div>
+
+        <!-- ========== DASHBOARD (hidden after login) ========== -->
+        <div id="dashboardScreen" class="hidden">
+            <!-- main dashboard card -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl overflow-hidden border border-white/40">
+                <!-- header -->
+                <div class="bg-gradient-to-r from-cyan-800 to-cyan-900 px-6 py-4 flex flex-wrap items-center justify-between text-white">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-shield-halved text-2xl"></i>
+                        <span class="text-2xl font-bold">VERO BANK</span>
+                        <span class="bg-yellow-300 text-cyan-900 text-xs px-2 py-1 rounded-full font-semibold ml-2">secure core</span>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="flex items-center gap-2 text-sm">
+                            <i class="fas fa-cloud-check"></i>
+                            <span class="hidden sm:inline">24/7 cloud</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <i class="fas fa-lock"></i>
+                            <span class="hidden sm:inline">encrypted</span>
+                        </div>
+                        <button id="logoutBtn" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+                <!-- main grid: accounts + recent + actions -->
+                <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- left column: account cards -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- two account cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <!-- checking -->
+                            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-5 border border-blue-100 shadow-sm">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-sm text-slate-600 flex items-center gap-1"><i class="fas fa-credit-card text-blue-600"></i> Checking •• 4321</p>
+                                        <p class="text-3xl font-bold text-slate-800 mt-2" id="checkingBalance">$5,280.75</p>
+                                    </div>
+                                    <i class="fas fa-circle-check text-blue-500 text-xl"></i>
+                                </div>
+                                <div class="flex gap-3 mt-4 text-xs text-slate-500">
+                                    <span><i class="far fa-clock mr-1"></i> available</span>
+                                    <span><i class="fas fa-shield-alt mr-1"></i> insured</span>
+                                </div>
+                            </div>
+                            <!-- savings -->
+                            <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-5 border border-emerald-100 shadow-sm">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-sm text-slate-600 flex items-center gap-1"><i class="fas fa-piggy-bank text-emerald-600"></i> Savings •• 8765</p>
+                                        <p class="text-3xl font-bold text-slate-800 mt-2" id="savingsBalance">$12,350.40</p>
+                                    </div>
+                                    <i class="fas fa-circle-check text-emerald-500 text-xl"></i>
+                                </div>
+                                <div class="flex gap-3 mt-4 text-xs text-slate-500">
+                                    <span><i class="fas fa-chart-line mr-1"></i> 1.25% APY</span>
+                                    <span><i class="fas fa-lock mr-1"></i> locked</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- recent transactions card -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                            <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fas fa-arrows-spin text-cyan-600"></i> Recent transactions</h3>
+                            <div id="transactionList" class="space-y-3">
+                                <!-- dynamic from JS -->
+                            </div>
+                            <button id="viewAllTxBtn" class="text-cyan-700 text-sm font-medium mt-3 hover:underline flex items-center gap-1"><i class="fas fa-arrow-right"></i> view all (simulated)</button>
+                        </div>
+                    </div>
+
+                    <!-- right column: quick actions -->
+                    <div class="space-y-5">
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                            <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2"><i class="fas fa-bolt text-amber-500"></i> Quick actions</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button id="showTransferModalBtn" class="bg-white hover:bg-cyan-50 border border-slate-200 rounded-xl py-4 px-2 flex flex-col items-center gap-1 transition">
+                                    <i class="fas fa-right-left text-cyan-700 text-xl"></i>
+                                    <span class="text-xs font-medium">Transfer</span>
+                                </button>
+                                <button id="showBillPayModalBtn" class="bg-white hover:bg-cyan-50 border border-slate-200 rounded-xl py-4 px-2 flex flex-col items-center gap-1 transition">
+                                    <i class="fas fa-file-invoice text-cyan-700 text-xl"></i>
+                                    <span class="text-xs font-medium">Pay bills</span>
+                                </button>
+                                <button id="showStatementsBtn" class="bg-white hover:bg-cyan-50 border border-slate-200 rounded-xl py-4 px-2 flex flex-col items-center gap-1 transition">
+                                    <i class="fas fa-chart-pie text-cyan-700 text-xl"></i>
+                                    <span class="text-xs font-medium">Statements</span>
+                                </button>
+                                <button id="showKycBtn" class="bg-white hover:bg-cyan-50 border border-slate-200 rounded-xl py-4 px-2 flex flex-col items-center gap-1 transition">
+                                    <i class="fas fa-id-card text-cyan-700 text-xl"></i>
+                                    <span class="text-xs font-medium">KYC status</span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- compliance & security badge -->
+                        <div class="bg-cyan-50 rounded-2xl p-4 border border-cyan-100 text-xs text-slate-600">
+                            <div class="flex items-center gap-2 font-medium text-cyan-800 mb-2">
+                                <i class="fas fa-shield-halved"></i> <span>security & compliance</span>
+                            </div>
+                            <p><i class="fas fa-check-circle text-green-600 mr-1"></i> 256-bit encryption</p>
+                            <p><i class="fas fa-check-circle text-green-600 mr-1"></i> MFA active · KYC verified</p>
+                            <p><i class="fas fa-check-circle text-green-600 mr-1"></i> AML screening · core banking</p>
+                            <p><i class="fas fa-check-circle text-green-600 mr-1"></i> Secure API · cloud HA</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MODALS (transfer / pay bills) ========== -->
+    <!-- Transfer modal -->
+    <div id="transferModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-50 modal-transition">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fas fa-right-left text-cyan-700"></i> Transfer funds</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">From account</label>
+                    <select id="transferFrom" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                        <option value="checking">Checking (••4321) - $<span id="optChecking">5280.75</span></option>
+                        <option value="savings">Savings (••8765) - $<span id="optSavings">12350.40</span></option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">To account (external)</label>
+                    <input type="text" id="transferTo" placeholder="Account number / routing" value="123456789" class="w-full border border-slate-300 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Amount ($)</label>
+                    <input type="number" id="transferAmount" min="0.01" step="0.01" value="50.00" class="w-full border border-slate-300 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Description</label>
+                    <input type="text" id="transferDesc" placeholder="e.g., rent" value="External transfer" class="w-full border border-slate-300 rounded-xl p-3">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button id="submitTransferBtn" class="bg-cyan-700 hover:bg-cyan-800 text-white font-semibold py-2 px-4 rounded-xl flex-1 transition">Send</button>
+                    <button id="closeTransferBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-2 px-4 rounded-xl transition">Cancel</button>
+                </div>
+                <p id="transferError" class="text-red-500 text-sm hidden">Insufficient funds or error</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bill pay modal -->
+    <div id="billPayModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-50 modal-transition">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fas fa-file-invoice text-cyan-700"></i> Pay a bill</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Payee</label>
+                    <select id="payeeSelect" class="w-full border border-slate-300 rounded-xl p-3">
+                        <option>Electric Company</option>
+                        <option>Water Utility</option>
+                        <option>Internet Provider</option>
+                        <option>Credit Card</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">From account</label>
+                    <select id="billFrom" class="w-full border border-slate-300 rounded-xl p-3">
+                        <option value="checking">Checking (••4321)</option>
+                        <option value="savings">Savings (••8765)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Amount ($)</label>
+                    <input type="number" id="billAmount" min="0.01" step="0.01" value="75.25" class="w-full border border-slate-300 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Due date</label>
+                    <input type="date" id="billDate" class="w-full border border-slate-300 rounded-xl p-3">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button id="submitBillBtn" class="bg-cyan-700 hover:bg-cyan-800 text-white font-semibold py-2 px-4 rounded-xl flex-1 transition">Pay bill</button>
+                    <button id="closeBillBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-2 px-4 rounded-xl transition">Cancel</button>
+                </div>
+                <p id="billError" class="text-red-500 text-sm hidden">Insufficient funds</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // --- State & Data ---
+            let balances = {
+                checking: 5280.75,
+                savings: 12350.40
+            };
+
+            let transactions = [
+                { date: '2025-03-15', desc: 'Starbucks', amount: -8.75, account: 'checking' },
+                { date: '2025-03-14', desc: 'Salary deposit', amount: 3200.00, account: 'savings' },
+                { date: '2025-03-12', desc: 'Transfer to savings', amount: -200.00, account: 'checking' },
+                { date: '2025-03-10', desc: 'Electric bill', amount: -95.40, account: 'checking' },
+                { date: '2025-03-08', desc: 'Interest', amount: 12.34, account: 'savings' }
+            ];
+
+            // Helper: format money
+            const formatMoney = (val) => '$' + val.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+
+            // Update UI balances & transaction list
+            function refreshDashboardUI() {
+                document.getElementById('checkingBalance').innerText = formatMoney(balances.checking);
+                document.getElementById('savingsBalance').innerText = formatMoney(balances.savings);
+                document.getElementById('optChecking').innerText = balances.checking.toFixed(2);
+                document.getElementById('optSavings').innerText = balances.savings.toFixed(2);
+
+                // refresh transaction list (show last 4)
+                const txContainer = document.getElementById('transactionList');
+                txContainer.innerHTML = '';
+                const recent = transactions.slice(-4).reverse(); // newest first
+                recent.forEach(tx => {
+                    const sign = tx.amount > 0 ? 'text-green-600' : 'text-red-600';
+                    const icon = tx.amount > 0 ? 'fa-arrow-down' : 'fa-arrow-up';
+                    txContainer.innerHTML += `
+                        <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                            <div class="flex items-center gap-2">
+                                <i class="fas ${icon} ${sign} text-sm bg-slate-100 p-2 rounded-full"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-slate-700">${tx.desc}</p>
+                                    <p class="text-xs text-slate-400">${tx.date} · ${tx.account}</p>
+                                </div>
+                            </div>
+                            <span class="${sign} font-medium">${formatMoney(tx.amount)}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            // Add transaction and refresh
+            function addTransaction(date, desc, amount, account) {
+                transactions.push({ date, desc, amount, account });
+                refreshDashboardUI();
+            }
+
+            // --- Screen navigation ---
+            const loginScreen = document.getElementById('loginScreen');
+            const mfaScreen = document.getElementById('mfaScreen');
+            const dashboardScreen = document.getElementById('dashboardScreen');
+            const loginBtn = document.getElementById('loginBtn');
+            const verifyBtn = document.getElementById('verifyMfaBtn');
+            const backToLogin = document.getElementById('backToLoginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const mfaError = document.getElementById('mfaError');
+
+            // login: any non-empty (demo)
+            loginBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const user = document.getElementById('loginUsername').value.trim();
+                const pass = document.getElementById('loginPassword').value;
+                if (user !== '' && pass !== '') {
+                    loginScreen.classList.add('hidden');
+                    mfaScreen.classList.remove('hidden');
+                    mfaError.classList.add('hidden');
+                } else {
+                    alert('enter any username/password (demo)');
+                }
+            });
+
+            // MFA verify: code must be 123456
+            verifyBtn.addEventListener('click', () => {
+                const code = document.getElementById('mfaCode').value.trim();
+                if (code === '123456') {
+                    mfaScreen.classList.add('hidden');
+                    dashboardScreen.classList.remove('hidden');
+                    refreshDashboardUI();
+                } else {
+                    mfaError.classList.remove('hidden');
+                }
+            });
+
+            backToLogin.addEventListener('click', () => {
+                mfaScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+                mfaError.classList.add('hidden');
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                dashboardScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+                // reset mfa if needed
+                document.getElementById('mfaCode').value = '123456';
+                mfaError.classList.add('hidden');
+            });
+
+            // --- Modal controls ---
+            const transferModal = document.getElementById('transferModal');
+            const billModal = document.getElementById('billPayModal');
+            const closeTransfer = document.getElementById('closeTransferBtn');
+            const closeBill = document.getElementById('closeBillBtn');
+            const showTransfer = document.getElementById('showTransferModalBtn');
+            const showBill = document.getElementById('showBillPayModalBtn');
+
+            showTransfer.addEventListener('click', () => {
+                transferModal.classList.remove('hidden');
+                document.getElementById('transferError').classList.add('hidden');
+            });
+            showBill.addEventListener('click', () => {
+                billModal.classList.remove('hidden');
+                document.getElementById('billError').classList.add('hidden');
+                // set default date to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('billDate').value = today;
+            });
+
+            closeTransfer.addEventListener('click', () => transferModal.classList.add('hidden'));
+            closeBill.addEventListener('click', () => billModal.classList.add('hidden'));
+            // click outside to close? simple: just buttons.
+
+            // --- Transfer logic ---
+            document.getElementById('submitTransferBtn').addEventListener('click', () => {
+                const from = document.getElementById('transferFrom').value; // 'checking' or 'savings'
+                const to = document.getElementById('transferTo').value.trim();
+                const amount = parseFloat(document.getElementById('transferAmount').value);
+                const desc = document.getElementById('transferDesc').value.trim() || 'Transfer';
+
+                if (isNaN(amount) || amount <= 0) { alert('valid amount'); return; }
+                if (balances[from] < amount) {
+                    document.getElementById('transferError').classList.remove('hidden');
+                    return;
+                }
+                // deduct
+                balances[from] -= amount;
+                // add transaction (negative)
+                const date = new Date().toISOString().split('T')[0];
+                addTransaction(date, `Transfer to ${to}`, -amount, from);
+                // close modal
+                transferModal.classList.add('hidden');
+                refreshDashboardUI();
+            });
+
+            // --- Bill pay logic ---
+            document.getElementById('submitBillBtn').addEventListener('click', () => {
+                const from = document.getElementById('billFrom').value;
+                const payee = document.getElementById('payeeSelect').value;
+                const amount = parseFloat(document.getElementById('billAmount').value);
+                const date = document.getElementById('billDate').value;
+
+                if (isNaN(amount) || amount <= 0 || !date) { alert('enter valid amount/date'); return; }
+                if (balances[from] < amount) {
+                    document.getElementById('billError').classList.remove('hidden');
+                    return;
+                }
+                balances[from] -= amount;
+                addTransaction(date, `Bill: ${payee}`, -amount, from);
+                billModal.classList.add('hidden');
+                refreshDashboardUI();
+            });
+
+            // Extra: statements & KYC just show info (demo)
+            document.getElementById('showStatementsBtn').addEventListener('click', () => {
+                alert('Statements: Demo – Your e-statements are available (simulated).');
+            });
+            document.getElementById('showKycBtn').addEventListener('click', () => {
+                alert('KYC status: Verified · AML cleared · Tier 4 access');
+            });
+            document.getElementById('viewAllTxBtn').addEventListener('click', () => {
+                alert('All transactions (demo): showing last 5 of ' + transactions.length);
+            });
+
+            // close modals if user clicks outside (simple overlay)
+            window.addEventListener('click', (e) => {
+                if (e.target === transferModal) transferModal.classList.add('hidden');
+                if (e.target === billModal) billModal.classList.add('hidden');
+            });
+
+            // initial render (dashboard hidden, but will render when shown)
+            refreshDashboardUI();
+
+            // set default bill date on modal open (already)
+        })();
+    </script>
+    <!-- small note: demo only, no real transactions -->
+    <div class="fixed bottom-2 left-2 text-white/40 text-xs">VERO BANK · demo interface · all actions simulated</div>
+</body>
+</html>
